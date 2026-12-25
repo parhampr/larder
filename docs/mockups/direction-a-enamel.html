@@ -1,0 +1,192 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Direction A — Enamel</title>
+<style>
+@font-face { font-family: Bricolage; src: url(fonts/bricolage-grotesque-latin-standard-normal.woff2) format('woff2'); font-weight: 200 800; font-stretch: 75% 100%; }
+@font-face { font-family: Commit; src: url(fonts/commit-mono-latin-400-normal.woff2) format('woff2'); font-weight: 400; }
+@font-face { font-family: Commit; src: url(fonts/commit-mono-latin-700-normal.woff2) format('woff2'); font-weight: 700; }
+:root {
+  --bg: #E9EEE8; --surface: #FBFCFA; --raised: #FFFFFF; --ink: #13251C; --ink2: #4B5F55; --ink3: #7C8D84;
+  --line: #D0D9D0; --line2: #E2E8E1; --green: #1B5B42; --green-ink: #FFFFFF; --green-soft: #DDEAE2;
+  --mustard: #B77F00; --mustard-soft: #F6E9C4; --beet: #B0213C; --beet-soft: #F7DDE2;
+  --c-cookies: #C98F0A; --c-local: #1B7A55; --c-session: #1F7F8C; --c-idb: #6B2D5B; --c-cache: #3D5A99; --c-workers: #B0213C; --c-files: #6E7C75;
+  --sans: Bricolage, system-ui, sans-serif; --mono: Commit, ui-monospace, monospace;
+}
+* { box-sizing: border-box; }
+html, body { height: 100%; margin: 0; }
+body { background: var(--bg); color: var(--ink); font: 13px/1.35 var(--sans); font-variation-settings: 'opsz' 14; -webkit-font-smoothing: antialiased; display: flex; flex-direction: column; }
+button { font: inherit; color: inherit; background: none; border: 0; padding: 0; cursor: pointer; }
+.mono { font-family: var(--mono); font-size: 12px; }
+
+/* top bar */
+.top { display: flex; align-items: center; gap: 12px; padding: 10px 14px; background: var(--surface); border-bottom: 1px solid var(--line); }
+.brand { font-weight: 800; font-size: 17px; letter-spacing: -0.02em; font-stretch: 85%; color: var(--green); display: flex; align-items: center; gap: 7px; }
+.brand svg { display: block; }
+.site { display: flex; align-items: center; gap: 8px; padding: 5px 10px 5px 8px; border: 1px solid var(--line); border-radius: 6px; background: var(--raised); min-width: 0; }
+.site .fav { width: 16px; height: 16px; border-radius: 4px; background: #23408F; color: #fff; font-size: 10px; font-weight: 700; display: grid; place-items: center; flex: none; }
+.site b { font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.site .lock { color: var(--ink3); }
+.state { display: flex; align-items: center; gap: 6px; padding: 5px 10px; border-radius: 6px; background: var(--green-soft); color: var(--green); font-weight: 600; white-space: nowrap; }
+.state i { width: 7px; height: 7px; border-radius: 50%; background: var(--green); }
+.grow { flex: 1; }
+.btn { padding: 6px 11px; border-radius: 6px; border: 1px solid var(--line); background: var(--raised); font-weight: 600; white-space: nowrap; }
+.btn.primary { background: var(--green); color: var(--green-ink); border-color: var(--green); }
+.btn.danger { color: var(--beet); }
+.kbd { font-family: var(--mono); font-size: 11px; padding: 1px 5px; border: 1px solid var(--line); border-bottom-width: 2px; border-radius: 4px; color: var(--ink2); background: var(--raised); }
+.palette { display: flex; align-items: center; gap: 8px; padding: 5px 8px 5px 10px; border: 1px solid var(--line); border-radius: 6px; color: var(--ink3); background: var(--raised); min-width: 190px; }
+
+/* body layout */
+.main { flex: 1; display: grid; grid-template-columns: 188px minmax(0, 1fr) 372px; min-height: 0; }
+.shelf { padding: 12px 10px; display: flex; flex-direction: column; gap: 5px; border-right: 1px solid var(--line); background: var(--bg); }
+.ticket { display: grid; grid-template-columns: 4px 1fr auto; align-items: stretch; height: 34px; background: var(--raised); border: 1px solid var(--line); border-radius: 5px; overflow: hidden; text-align: left; }
+.ticket .edge { background: var(--c); }
+.ticket .nm { padding: 0 9px; display: flex; align-items: center; font-weight: 600; }
+.ticket .ct { font-family: var(--mono); font-size: 12px; min-width: 34px; padding: 0 8px; display: grid; place-items: center; border-left: 1px dashed var(--line); color: var(--ink2); }
+.ticket.on { background: var(--green); border-color: var(--green); color: #fff; }
+.ticket.on .ct { color: #fff; border-left-color: rgba(255,255,255,.35); }
+.ticket.on .edge { background: #fff; opacity: .9; }
+.shelf hr { border: 0; border-top: 1px solid var(--line); margin: 8px 2px; width: auto; }
+.shelf .plain { padding: 7px 9px; border-radius: 5px; font-weight: 600; color: var(--ink2); text-align: left; display: flex; justify-content: space-between; }
+.usage { margin-top: auto; padding: 10px 4px 2px; }
+.usage .bar { display: flex; height: 8px; border-radius: 2px; overflow: hidden; background: var(--line2); gap: 1px; }
+.usage .bar i { display: block; }
+.usage p { margin: 7px 0 0; color: var(--ink2); font-size: 12px; }
+.usage p b { color: var(--ink); font-weight: 600; }
+
+.list { display: flex; flex-direction: column; min-width: 0; background: var(--surface); }
+.tools { display: flex; align-items: center; gap: 8px; padding: 10px 12px; border-bottom: 1px solid var(--line2); }
+.search { flex: 1; display: flex; align-items: center; gap: 8px; height: 30px; padding: 0 10px; border: 1px solid var(--line); border-radius: 6px; background: var(--raised); color: var(--ink3); min-width: 80px; }
+.seg { display: flex; border: 1px solid var(--line); border-radius: 6px; overflow: hidden; background: var(--raised); }
+.seg button { padding: 5px 10px; font-weight: 600; color: var(--ink2); }
+.seg button.on { background: var(--ink); color: var(--surface); }
+.chip { padding: 4px 9px; border: 1px solid var(--line); border-radius: 99px; color: var(--ink2); font-weight: 500; white-space: nowrap; }
+table { width: 100%; border-collapse: collapse; table-layout: fixed; }
+thead th { text-align: left; font-weight: 600; color: var(--ink3); font-size: 12px; padding: 7px 8px; border-bottom: 1px solid var(--line); white-space: nowrap; }
+tbody td { padding: 0 8px; height: 33px; border-bottom: 1px solid var(--line2); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+tbody tr.sel td { background: var(--green-soft); }
+tbody tr.sel td:first-child { box-shadow: inset 3px 0 0 var(--green); }
+td.name { font-weight: 600; }
+td.val { font-family: var(--mono); font-size: 12px; color: var(--ink2); }
+td.dom { color: var(--ink2); }
+.cb { width: 14px; height: 14px; border: 1.5px solid var(--ink3); border-radius: 3px; display: inline-block; vertical-align: -2px; }
+tr.sel .cb { background: var(--green); border-color: var(--green); box-shadow: inset 0 0 0 2px var(--green-soft); }
+.tag { display: inline-grid; place-items: center; min-width: 18px; height: 18px; padding: 0 4px; border-radius: 3px; font-family: var(--mono); font-size: 11px; background: var(--line2); color: var(--ink2); margin-right: 3px; }
+.tag.s { background: #DDEAE2; color: #1B5B42; } .tag.h { background: #E8DDE6; color: #6B2D5B; } .tag.p { background: #DDE4F2; color: #3D5A99; }
+.bb { display: inline-block; padding: 1px 7px; border: 1px solid var(--line); border-radius: 3px; font-size: 12px; color: var(--ink2); }
+.bb.session { border-style: dashed; }
+.bb.soon { border-color: var(--mustard); color: var(--mustard); background: var(--mustard-soft); }
+.bb.expired { border-color: var(--beet); color: var(--beet); background: var(--beet-soft); }
+.ty { font-size: 11px; font-weight: 700; color: var(--c-idb); margin-right: 6px; }
+.pin { color: var(--mustard); margin-left: 5px; }
+.foot { margin-top: auto; display: flex; align-items: center; gap: 14px; padding: 7px 12px; border-top: 1px solid var(--line); color: var(--ink2); font-size: 12px; background: var(--surface); }
+.foot .dot { width: 7px; height: 7px; border-radius: 50%; background: #2FA36B; display: inline-block; margin-right: 5px; }
+.foot a { color: var(--green); font-weight: 600; text-decoration: underline; text-underline-offset: 2px; }
+
+/* editor */
+.edit { border-left: 1px solid var(--line); background: var(--raised); display: flex; flex-direction: column; min-width: 0; }
+.edit header { display: flex; align-items: center; gap: 8px; padding: 12px 14px 8px; }
+.edit h2 { margin: 0; font-size: 16px; font-weight: 700; letter-spacing: -0.01em; flex: 1; overflow: hidden; text-overflow: ellipsis; }
+.edit .body { padding: 0 14px 12px; display: flex; flex-direction: column; gap: 10px; overflow: hidden; }
+label { display: block; font-size: 12px; font-weight: 600; color: var(--ink2); margin-bottom: 4px; }
+.in { border: 1px solid var(--line); border-radius: 6px; padding: 6px 9px; background: var(--surface); font-family: var(--mono); font-size: 12px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.row2 { display: grid; grid-template-columns: 1fr 96px; gap: 8px; }
+.tabs { display: flex; gap: 14px; border-bottom: 1px solid var(--line); margin-bottom: 0; }
+.tabs button { padding: 5px 0; font-weight: 600; color: var(--ink3); border-bottom: 2px solid transparent; margin-bottom: -1px; }
+.tabs button.on { color: var(--ink); border-color: var(--green); }
+.jwt { border: 1px solid var(--line); border-top: 0; border-radius: 0 0 6px 6px; background: var(--surface); padding: 9px 10px; font-family: var(--mono); font-size: 12px; line-height: 1.5; white-space: pre; }
+.jwt .k { color: #6B2D5B; } .jwt .s { color: #1B5B42; } .jwt .n { color: #9A5B00; }
+.stamp { display: flex; align-items: center; gap: 8px; padding: 7px 10px; border: 1px solid var(--line); border-radius: 6px; background: var(--green-soft); color: var(--green); font-weight: 600; }
+.sw { display: flex; flex-wrap: wrap; gap: 6px; }
+.toggle { display: flex; align-items: center; gap: 7px; padding: 5px 10px 5px 6px; border: 1px solid var(--line); border-radius: 99px; font-weight: 600; background: var(--surface); }
+.toggle i { width: 24px; height: 14px; border-radius: 9px; background: var(--line); position: relative; }
+.toggle i::after { content: ''; position: absolute; top: 2px; left: 2px; width: 10px; height: 10px; border-radius: 50%; background: #fff; }
+.toggle.on i { background: var(--green); } .toggle.on i::after { left: 12px; }
+.edit footer { margin-top: auto; display: flex; gap: 8px; padding: 10px 14px; border-top: 1px solid var(--line); }
+
+/* narrow */
+@media (max-width: 700px) {
+  .main { grid-template-columns: 1fr; }
+  .edit, .palette, .hide-n, thead, .usage, .shelf hr, .shelf .plain { display: none; }
+  .top { flex-wrap: wrap; gap: 8px; padding: 9px 10px; }
+  .shelf { flex-direction: row; overflow: hidden; padding: 8px 10px; border-right: 0; border-bottom: 1px solid var(--line); gap: 5px; }
+  .ticket { flex: none; height: 30px; }
+  .tools { flex-wrap: wrap; padding: 8px 10px; }
+  table, tbody, tr { display: block; }
+  tbody tr { display: grid; grid-template-columns: 22px 1fr auto; grid-template-areas: 'cb name exp' 'cb val flags'; padding: 7px 10px; border-bottom: 1px solid var(--line2); row-gap: 2px; }
+  tbody tr.sel { background: var(--green-soft); box-shadow: inset 3px 0 0 var(--green); }
+  tbody td { height: auto; border: 0; padding: 0; background: none !important; box-shadow: none !important; }
+  td.c0 { grid-area: cb; padding-top: 2px; } td.name { grid-area: name; } td.val { grid-area: val; } td.exp { grid-area: exp; text-align: right; } td.flags { grid-area: flags; text-align: right; }
+  td.dom, td.path, td.size { display: none; }
+}
+</style>
+</head>
+<body>
+<div class="top">
+  <div class="brand">
+    <svg width="20" height="20" viewBox="0 0 20 20"><rect x="2" y="2" width="16" height="4" rx="1.2" fill="#1B5B42"/><rect x="2" y="8" width="16" height="4" rx="1.2" fill="#1B5B42" opacity=".65"/><rect x="2" y="14" width="16" height="4" rx="1.2" fill="#1B5B42" opacity=".35"/></svg>
+    Larder
+  </div>
+  <div class="site"><span class="fav">N</span><b>shop.northwind.dev</b><span class="lock">▾</span></div>
+  <div class="state"><i></i>Admin ▾</div>
+  <div class="grow"></div>
+  <div class="palette"><span>Search actions</span><span class="grow"></span><span class="kbd">⌘K</span></div>
+  <button class="btn">Export</button>
+  <button class="btn">Import</button>
+  <button class="btn danger">Clear…</button>
+</div>
+<div class="main">
+  <nav class="shelf" id="shelf"></nav>
+  <section class="list">
+    <div class="tools">
+      <div class="search">Search cookies<span class="grow"></span><span class="kbd hide-n">/</span></div>
+      <div class="seg"><button class="on">Page</button><button>Site</button></div>
+      <span class="chip hide-n">Partitioned 1</span>
+      <span class="chip hide-n">Pinned 2</span>
+      <button class="btn hide-n">Copy as ▾</button>
+      <button class="btn primary">Add</button>
+    </div>
+    <table>
+      <colgroup><col style="width:30px"><col style="width:21%"><col><col style="width:19%"><col style="width:9%"><col style="width:92px"><col style="width:96px"></colgroup>
+      <thead><tr><th></th><th>Name ↑</th><th>Value</th><th>Domain</th><th>Path</th><th>Best before</th><th>Flags</th></tr></thead>
+      <tbody id="rows"></tbody>
+    </table>
+    <div class="foot"><span><span class="dot"></span>Live</span><span>12 cookies, 571 B</span><span class="grow"></span><span>Deleted <b>_gid</b> — <a>Undo</a></span></div>
+  </section>
+  <aside class="edit">
+    <header><h2>auth_token</h2><span class="tag h">JWT</span><button class="btn">Copy</button></header>
+    <div class="body">
+      <div>
+        <div class="tabs"><button>Raw</button><button class="on">Decoded</button></div>
+        <div class="jwt" id="jwt"></div>
+      </div>
+      <div class="stamp">Valid for 6 days · expires 1 Jan 2027, 00:00</div>
+      <div class="row2"><div><label>Domain</label><div class="in">.northwind.dev</div></div><div><label>Path</label><div class="in">/</div></div></div>
+      <div><label>Best before</label><div class="in">2027-01-01 00:00 &nbsp; +1h +1d +7d +30d Session</div></div>
+      <div><label>Attributes</label>
+        <div class="sw"><span class="toggle on"><i></i>Secure</span><span class="toggle on"><i></i>HttpOnly</span><span class="toggle"><i></i>Partitioned</span></div>
+      </div>
+      <div><label>SameSite</label><div class="seg" style="display:inline-flex"><button>Unset</button><button>Lax</button><button class="on">Strict</button><button>None</button></div></div>
+    </div>
+    <footer><button class="btn primary">Save <span style="opacity:.7">⌘↵</span></button><button class="btn">Duplicate</button><span class="grow"></span><button class="btn danger">Delete</button></footer>
+  </aside>
+</div>
+<script src="shared/data.js"></script>
+<script>
+const col = { cookies: 'var(--c-cookies)', local: 'var(--c-local)', session: 'var(--c-session)', idb: 'var(--c-idb)', cache: 'var(--c-cache)', workers: 'var(--c-workers)', files: 'var(--c-files)' };
+shelf.innerHTML = SECTIONS.map((s, i) => `<button class="ticket ${i === 0 ? 'on' : ''}" style="--c:${col[s.id]}"><span class="edge"></span><span class="nm">${s.name}</span><span class="ct">${s.count}</span></button>`).join('') +
+  `<hr><button class="plain">Snapshots <span class="mono">3</span></button><button class="plain">Activity</button>
+   <div class="usage"><div class="bar"><i style="width:4%;background:${col.cookies}"></i><i style="width:11%;background:${col.local}"></i><i style="width:38%;background:${col.idb}"></i><i style="width:30%;background:${col.cache}"></i><i style="width:9%;background:${col.files}"></i></div><p><b>2.4 MB</b> stored of 10 GB</p></div>`;
+rows.innerHTML = COOKIES.map((c) => `<tr class="${c.selected ? 'sel' : ''}">
+  <td class="c0"><span class="cb"></span></td>
+  <td class="name">${esc(c.name)}${c.pinned ? '<span class="pin">●</span>' : ''}</td>
+  <td class="val">${c.type ? `<span class="ty">${c.type}</span>` : ''}${esc(c.value)}</td>
+  <td class="dom">${c.domain}</td><td class="path mono">${c.path}</td>
+  <td class="exp"><span class="bb ${c.kind}">${c.exp}</span></td>
+  <td class="flags">${c.secure ? '<span class="tag s">S</span>' : ''}${c.http ? '<span class="tag h">H</span>' : ''}${c.part ? '<span class="tag p">P</span>' : ''}${c.ss ? `<span class="tag">${c.ss[0]}</span>` : ''}</td></tr>`).join('');
+jwt.innerHTML = `<span class="k">"sub"</span>:  <span class="s">"u_4217"</span>\n<span class="k">"role"</span>: <span class="s">"admin"</span>\n<span class="k">"exp"</span>:  <span class="n">1798761600</span>`;
+</script>
+</body>
+</html>

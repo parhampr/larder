@@ -1,0 +1,18 @@
+{
+  "manifest_version": 3,
+  "name": "Larder — cookies & site data",
+  "short_name": "Larder",
+  "version": "0.0.0",
+  "description": "View, edit, export, import and clear cookies and every other kind of site data for the site you are testing. Everything stays local.",
+  "icons": { "16": "assets/icons/icon-16.png", "32": "assets/icons/icon-32.png", "48": "assets/icons/icon-48.png", "128": "assets/icons/icon-128.png" },
+  "action": {
+    "default_title": "Larder",
+    "default_icon": { "16": "assets/icons/icon-16.png", "32": "assets/icons/icon-32.png", "48": "assets/icons/icon-48.png" }
+  },
+  "permissions": ["cookies", "scripting", "tabs", "storage", "unlimitedStorage", "downloads"],
+  "host_permissions": ["<all_urls>"],
+  "commands": {
+    "_execute_action": { "suggested_key": { "default": "Alt+Shift+L" }, "description": "Open Larder for the current tab" },
+    "open-workbench": { "suggested_key": { "default": "Alt+Shift+K" }, "description": "Open Larder in a full tab" }
+  }
+}

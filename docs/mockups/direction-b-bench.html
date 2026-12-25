@@ -1,0 +1,160 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Direction B — Bench</title>
+<style>
+@font-face { font-family: Archivo; src: url(fonts/archivo-latin-standard-normal.woff2) format('woff2'); font-weight: 100 900; font-stretch: 62% 125%; }
+@font-face { font-family: JBM; src: url(fonts/jetbrains-mono-latin-wght-normal.woff2) format('woff2'); font-weight: 100 800; }
+:root {
+  --bg: #DFE1E4; --panel: #F1F2F3; --face: #FAFAFA; --ink: #16181B; --ink2: #50555C; --ink3: #878D95;
+  --line: #C4C8CD; --line2: #DCDFE2; --key: #F2590C; --sel: #FFE9DC; --led: #17A34A; --off: #CBCFD4; --blue: #1D5FD6; --red: #D12B2B;
+  --sans: Archivo, system-ui, sans-serif; --mono: JBM, ui-monospace, monospace;
+}
+* { box-sizing: border-box; }
+html, body { height: 100%; margin: 0; }
+body { background: var(--bg); color: var(--ink); font: 12.5px/1.3 var(--sans); font-stretch: 96%; -webkit-font-smoothing: antialiased; display: flex; flex-direction: column; }
+button { font: inherit; color: inherit; background: none; border: 0; padding: 0; cursor: pointer; }
+.mono { font-family: var(--mono); font-size: 11.5px; }
+.cap { font-stretch: 80%; font-weight: 600; font-size: 11px; color: var(--ink3); letter-spacing: .01em; }
+
+.top { display: flex; align-items: stretch; gap: 0; background: var(--panel); border-bottom: 1px solid var(--line); height: 46px; }
+.brand { display: flex; align-items: center; gap: 8px; padding: 0 14px; font-weight: 800; font-stretch: 110%; font-size: 14px; border-right: 1px solid var(--line); }
+.brand i { width: 10px; height: 10px; background: var(--key); border-radius: 50%; }
+.lcd { display: flex; align-items: center; gap: 14px; padding: 0 14px; background: #1B1E22; color: #E9F0E4; font-family: var(--mono); font-size: 12px; min-width: 0; flex: 1; }
+.lcd b { font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.lcd span { color: #8C9A8A; white-space: nowrap; }
+.lcd .st { color: #FFB38A; }
+.keys { display: flex; align-items: center; gap: 6px; padding: 0 10px; border-left: 1px solid var(--line); }
+.key { height: 28px; padding: 0 11px; border: 1px solid var(--line); border-bottom-width: 2px; border-radius: 3px; background: var(--face); font-weight: 600; font-stretch: 88%; white-space: nowrap; }
+.key.hot { background: var(--key); border-color: #C2470A; color: #fff; }
+.key.red { color: var(--red); }
+
+.main { flex: 1; display: grid; grid-template-columns: 150px minmax(0,1fr) 360px; min-height: 0; }
+.rail { background: var(--panel); border-right: 1px solid var(--line); display: flex; flex-direction: column; }
+.rail button { display: grid; grid-template-columns: 14px 1fr auto; align-items: center; gap: 8px; height: 36px; padding: 0 12px; border-bottom: 1px solid var(--line2); font-weight: 600; text-align: left; }
+.rail button i { width: 7px; height: 7px; border-radius: 50%; background: var(--off); }
+.rail button.on { background: var(--face); box-shadow: inset 3px 0 0 var(--key); }
+.rail button.on i { background: var(--key); box-shadow: 0 0 0 3px rgba(242,89,12,.18); }
+.rail .n { font-family: var(--mono); font-size: 11.5px; color: var(--ink2); }
+.rail .sep { height: 10px; border-bottom: 1px solid var(--line2); }
+.meter { margin-top: auto; padding: 12px; border-top: 1px solid var(--line); }
+.meter .seg10 { display: grid; grid-template-columns: repeat(20, 1fr); gap: 2px; margin: 6px 0; }
+.meter .seg10 i { height: 10px; background: var(--off); }
+.meter .seg10 i.f { background: var(--ink); }
+.meter .mono { color: var(--ink2); }
+
+.grid { background: var(--face); display: flex; flex-direction: column; min-width: 0; }
+.tools { display: flex; align-items: center; gap: 6px; padding: 8px 10px; border-bottom: 1px solid var(--line); background: var(--panel); }
+.search { flex: 1; height: 28px; border: 1px solid var(--line); border-radius: 3px; background: var(--face); display: flex; align-items: center; padding: 0 9px; color: var(--ink3); min-width: 60px; font-family: var(--mono); font-size: 11.5px; }
+.sw2 { display: flex; border: 1px solid var(--line); border-radius: 3px; overflow: hidden; }
+.sw2 button { height: 26px; padding: 0 10px; font-weight: 600; font-stretch: 88%; background: var(--face); color: var(--ink2); }
+.sw2 button.on { background: var(--ink); color: #fff; }
+table { width: 100%; border-collapse: collapse; table-layout: fixed; }
+th { text-align: left; padding: 6px 8px; border-bottom: 1px solid var(--line); border-right: 1px solid var(--line2); background: var(--panel); font-stretch: 80%; font-weight: 600; font-size: 11px; color: var(--ink2); white-space: nowrap; }
+th.f, td.f { text-align: center; padding: 0; width: 26px; }
+td { height: 30px; padding: 0 8px; border-bottom: 1px solid var(--line2); border-right: 1px solid var(--line2); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+td.name { font-weight: 600; } td.val, td.path { font-family: var(--mono); font-size: 11.5px; color: var(--ink2); }
+td.dom { color: var(--ink2); }
+td.f i { display: inline-block; width: 8px; height: 8px; border-radius: 50%; background: var(--off); }
+td.f i.on { background: var(--led); }
+td.f b { font-family: var(--mono); font-size: 11px; font-weight: 500; color: var(--ink2); }
+tr.sel td { background: var(--sel); }
+tr.sel td:first-child { box-shadow: inset 3px 0 0 var(--key); }
+.exp { font-family: var(--mono); font-size: 11.5px; }
+.exp.soon { color: #B45309; } .exp.expired { color: var(--red); } .exp.session { color: var(--ink3); }
+.ty { display: inline-block; padding: 0 4px; margin-right: 6px; border: 1px solid var(--line); border-radius: 2px; font-size: 10px; color: var(--blue); font-family: var(--mono); }
+.status { margin-top: auto; display: flex; gap: 0; border-top: 1px solid var(--line); background: var(--panel); font-family: var(--mono); font-size: 11.5px; color: var(--ink2); }
+.status span { padding: 6px 12px; border-right: 1px solid var(--line2); white-space: nowrap; }
+.status .g { flex: 1; } .status u { color: var(--key); font-weight: 600; text-decoration: none; }
+
+.mod { border-left: 1px solid var(--line); background: var(--panel); display: flex; flex-direction: column; min-width: 0; }
+.mod header { display: flex; align-items: center; gap: 8px; padding: 10px 12px; border-bottom: 1px solid var(--line); background: var(--face); }
+.mod h2 { margin: 0; flex: 1; font-size: 15px; font-weight: 700; font-stretch: 92%; overflow: hidden; text-overflow: ellipsis; }
+.mod .b { padding: 10px 12px; display: flex; flex-direction: column; gap: 10px; }
+.field { display: grid; grid-template-columns: 78px 1fr; align-items: center; gap: 8px; }
+.in { border: 1px solid var(--line); border-radius: 3px; background: var(--face); padding: 5px 8px; font-family: var(--mono); font-size: 11.5px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.code { border: 1px solid var(--line); border-radius: 3px; background: #1B1E22; color: #DDE5DA; padding: 9px 10px; font-family: var(--mono); font-size: 11.5px; line-height: 1.55; white-space: pre; }
+.code .k { color: #9CC4FF; } .code .s { color: #B5E3A8; } .code .n { color: #FFB38A; }
+.tabs2 { display: flex; gap: 2px; margin-bottom: -1px; }
+.tabs2 button { padding: 5px 10px; border: 1px solid var(--line); border-bottom: 0; border-radius: 3px 3px 0 0; font-weight: 600; font-stretch: 88%; color: var(--ink3); background: var(--panel); }
+.tabs2 button.on { background: #1B1E22; color: #fff; border-color: #1B1E22; }
+.switches { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; }
+.swt { border: 1px solid var(--line); border-radius: 3px; background: var(--face); padding: 6px 8px; display: flex; align-items: center; justify-content: space-between; font-weight: 600; font-stretch: 88%; }
+.swt i { width: 22px; height: 12px; background: var(--off); border-radius: 2px; position: relative; }
+.swt i::after { content: ''; position: absolute; width: 10px; height: 8px; top: 2px; left: 2px; background: #fff; border-radius: 1px; }
+.swt.on i { background: var(--led); } .swt.on i::after { left: 10px; }
+.mod footer { margin-top: auto; display: flex; gap: 6px; padding: 10px 12px; border-top: 1px solid var(--line); background: var(--face); }
+.g { flex: 1; }
+
+@media (max-width: 700px) {
+  .main { grid-template-columns: 1fr; }
+  .mod, .hide-n, thead, .meter, .rail .sep, .rail .x { display: none; }
+  .top { flex-wrap: wrap; height: auto; }
+  .lcd { order: 3; flex-basis: 100%; height: 30px; }
+  .brand { height: 40px; } .keys { height: 40px; flex: 1; justify-content: flex-end; border-left: 0; }
+  .rail { flex-direction: row; overflow: hidden; border-right: 0; border-bottom: 1px solid var(--line); }
+  .rail button { flex: none; border-bottom: 0; border-right: 1px solid var(--line2); padding: 0 10px; grid-template-columns: 8px auto auto; height: 34px; }
+  .rail button.on { box-shadow: inset 0 -3px 0 var(--key); }
+  table, tbody { display: block; }
+  tbody tr { display: grid; grid-template-columns: 1fr auto; grid-template-areas: 'name exp' 'val flags'; padding: 6px 10px; border-bottom: 1px solid var(--line2); row-gap: 2px; }
+  tbody tr.sel { background: var(--sel); box-shadow: inset 3px 0 0 var(--key); }
+  td { height: auto; border: 0; padding: 0; background: none !important; box-shadow: none !important; }
+  td.name { grid-area: name; } td.val { grid-area: val; } td.expc { grid-area: exp; text-align: right; }
+  td.dom, td.path, td.f.ss { display: none; }
+  td.f { width: auto; display: inline; }
+  .flagwrap { grid-area: flags; display: flex; gap: 4px; align-items: center; justify-content: flex-end; }
+}
+</style>
+</head>
+<body>
+<div class="top">
+  <div class="brand"><i></i>LARDER</div>
+  <div class="lcd"><b>shop.northwind.dev</b><span>https</span><span class="st">state: admin</span><span class="hide-n">2.4 MB / 10 GB</span></div>
+  <div class="keys"><button class="key hide-n">⌘K</button><button class="key">Export</button><button class="key">Import</button><button class="key red">Clear</button></div>
+</div>
+<div class="main">
+  <nav class="rail" id="rail"></nav>
+  <section class="grid">
+    <div class="tools">
+      <div class="search">filter cookies_</div>
+      <div class="sw2"><button class="on">Page</button><button>Site</button></div>
+      <button class="key hide-n">Copy as</button>
+      <button class="key hot">+ Add</button>
+    </div>
+    <table>
+      <colgroup><col style="width:20%"><col><col style="width:18%"><col style="width:9%"><col style="width:84px"><col style="width:26px"><col style="width:26px"><col style="width:26px"><col style="width:30px"></colgroup>
+      <thead><tr><th>Name</th><th>Value</th><th>Domain</th><th>Path</th><th>Expires</th><th class="f" title="Secure">S</th><th class="f" title="HttpOnly">H</th><th class="f" title="Partitioned">P</th><th class="f" title="SameSite">SS</th></tr></thead>
+      <tbody id="rows"></tbody>
+    </table>
+    <div class="status"><span>● live</span><span>12 rows</span><span>571 B</span><span class="g"></span><span>deleted _gid · <u>undo ⌘Z</u></span></div>
+  </section>
+  <aside class="mod">
+    <header><h2>auth_token</h2><button class="key">Copy</button></header>
+    <div class="b">
+      <div><div class="tabs2"><button>Raw</button><button class="on">JWT</button></div><div class="code" id="jwt"></div></div>
+      <div class="field"><span class="cap">Domain</span><div class="in">.northwind.dev</div></div>
+      <div class="field"><span class="cap">Path</span><div class="in">/</div></div>
+      <div class="field"><span class="cap">Expires</span><div class="in">2027-01-01 00:00 · in 6 d</div></div>
+      <div class="field"><span class="cap">SameSite</span><div class="sw2" style="justify-self:start"><button>Unset</button><button>Lax</button><button class="on">Strict</button><button>None</button></div></div>
+      <div class="switches"><div class="swt on">Secure<i></i></div><div class="swt on">HttpOnly<i></i></div><div class="swt">Partition<i></i></div></div>
+    </div>
+    <footer><button class="key hot">Save ⌘↵</button><button class="key">Duplicate</button><span class="g"></span><button class="key red">Delete</button></footer>
+  </aside>
+</div>
+<script src="shared/data.js"></script>
+<script>
+rail.innerHTML = SECTIONS.map((s, i) => `<button class="${i === 0 ? 'on' : ''}"><i></i><span>${s.name}</span><span class="n">${String(s.count).padStart(2, '0')}</span></button>`).join('') +
+  `<div class="sep"></div><button class="x"><i></i><span>Snapshots</span><span class="n">03</span></button><button class="x"><i></i><span>Activity</span><span class="n"></span></button>
+  <div class="meter"><span class="cap">Storage used</span><div class="seg10">${Array.from({ length: 20 }, (_, i) => `<i class="${i < 5 ? 'f' : ''}"></i>`).join('')}</div><span class="mono">2.4 MB / 10 GB</span></div>`;
+rows.innerHTML = COOKIES.map((c) => `<tr class="${c.selected ? 'sel' : ''}">
+  <td class="name">${esc(c.name)}</td>
+  <td class="val">${c.type ? `<span class="ty">${c.type}</span>` : ''}${esc(c.value)}</td>
+  <td class="dom">${c.domain}</td><td class="path">${c.path}</td>
+  <td class="expc"><span class="exp ${c.kind}">${c.exp}</span></td>
+  <td class="f"><i class="${c.secure ? 'on' : ''}"></i></td><td class="f"><i class="${c.http ? 'on' : ''}"></i></td><td class="f"><i class="${c.part ? 'on' : ''}"></i></td><td class="f ss"><b>${c.ss ? c.ss.slice(0, 2) : '–'}</b></td></tr>`).join('');
+jwt.innerHTML = `<span class="k">"sub"</span>:  <span class="s">"u_4217"</span>\n<span class="k">"role"</span>: <span class="s">"admin"</span>\n<span class="k">"exp"</span>:  <span class="n">1798761600</span>  <span style="color:#8C9A8A">// in 6 d</span>`;
+</script>
+</body>
+</html>

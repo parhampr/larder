@@ -1,0 +1,106 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Direction C — TTY</title>
+<style>
+@font-face { font-family: Plex; src: url(fonts/ibm-plex-mono-latin-400-normal.woff2) format('woff2'); font-weight: 400; }
+@font-face { font-family: Plex; src: url(fonts/ibm-plex-mono-latin-400-italic.woff2) format('woff2'); font-weight: 400; font-style: italic; }
+@font-face { font-family: Plex; src: url(fonts/ibm-plex-mono-latin-500-normal.woff2) format('woff2'); font-weight: 500; }
+@font-face { font-family: Plex; src: url(fonts/ibm-plex-mono-latin-600-normal.woff2) format('woff2'); font-weight: 600; }
+:root {
+  --bg: #F7F6F1; --ink: #1C1B18; --dim: #6F6C63; --faint: #A9A69C; --rule: #1C1B18; --soft: #DAD7CC;
+  --blue: #2450C8; --green: #18794E; --yellow: #9A6700; --red: #C4302B; --mag: #9D2C8F; --inv-bg: #1C1B18; --inv-ink: #F7F6F1; --hl: #E7E3D3;
+}
+* { box-sizing: border-box; }
+html, body { height: 100%; margin: 0; }
+body { background: var(--bg); color: var(--ink); font: 12.5px/1.5 Plex, ui-monospace, monospace; -webkit-font-smoothing: antialiased; display: flex; flex-direction: column; padding: 10px; gap: 10px; }
+button { font: inherit; color: inherit; background: none; border: 0; padding: 0; cursor: pointer; }
+.pane { border: 1px solid var(--rule); position: relative; min-width: 0; display: flex; flex-direction: column; }
+.pane > .t { position: absolute; top: -9px; left: 10px; background: var(--bg); padding: 0 6px; font-weight: 600; line-height: 16px; white-space: nowrap; }
+.pane > .t em { font-style: normal; color: var(--dim); font-weight: 400; }
+.pane > .r { position: absolute; top: -9px; right: 10px; background: var(--bg); padding: 0 6px; color: var(--dim); line-height: 16px; white-space: nowrap; }
+.pane.focus { border-width: 2px; margin: -1px; }
+.top { display: flex; gap: 14px; align-items: center; padding: 0 2px; white-space: nowrap; }
+.top b { font-weight: 600; } .top .host { color: var(--blue); font-weight: 600; overflow: hidden; text-overflow: ellipsis; }
+.top .g { flex: 1; }
+.act { padding: 0 2px; } .act u { text-decoration: none; background: var(--inv-bg); color: var(--inv-ink); padding: 0 4px; margin-right: 5px; font-weight: 500; }
+.act.red { color: var(--red); }
+.main { flex: 1; display: grid; grid-template-columns: 170px minmax(0,1fr) 370px; gap: 12px; min-height: 0; padding-top: 4px; }
+.nav { padding: 12px 0 8px; }
+.nav button { display: flex; width: 100%; padding: 1px 10px; text-align: left; gap: 8px; }
+.nav button .k { color: var(--faint); } .nav button .n { margin-left: auto; color: var(--dim); }
+.nav button.on { background: var(--inv-bg); color: var(--inv-ink); } .nav button.on .k, .nav button.on .n { color: var(--inv-ink); }
+.nav .gap { height: 10px; }
+.nav .use { margin-top: auto; padding: 8px 10px 2px; color: var(--dim); border-top: 1px dashed var(--soft); }
+.nav .use b { color: var(--ink); font-weight: 500; }
+.rows { padding: 12px 0 0; flex: 1; overflow: hidden; display: flex; flex-direction: column; }
+.filter { display: flex; gap: 14px; padding: 0 10px 6px; color: var(--dim); white-space: nowrap; }
+.filter .q { flex: 1; color: var(--faint); } .filter b { color: var(--ink); font-weight: 600; } .filter .on { background: var(--inv-bg); color: var(--inv-ink); padding: 0 5px; }
+.hd, .rw { display: grid; grid-template-columns: 14px 21% minmax(0,1fr) 19% 86px 78px; gap: 12px; padding: 0 10px; white-space: nowrap; }
+.hd { color: var(--dim); border-bottom: 1px dashed var(--soft); padding-bottom: 3px; }
+.rw > * { overflow: hidden; text-overflow: ellipsis; }
+.rw { line-height: 22px; }
+.rw .nm { font-weight: 500; } .rw .v { color: var(--dim); } .rw .d { color: var(--dim); }
+.rw.cur { background: var(--hl); } .rw.cur .c::before { content: '▌'; color: var(--blue); }
+.rw .fl { letter-spacing: 2px; } .fl .s { color: var(--green); } .fl .h { color: var(--mag); } .fl .p { color: var(--blue); } .fl .o { color: var(--soft); }
+.e.soon { color: var(--yellow); } .e.expired { color: var(--red); } .e.session { color: var(--faint); font-style: italic; }
+.ty { color: var(--mag); margin-right: 6px; }
+.ed { padding: 14px 12px 10px; gap: 8px; }
+.kv { display: grid; grid-template-columns: 9ch 1fr; gap: 8px; }
+.kv span { color: var(--dim); } .kv b { font-weight: 500; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.code { border: 1px dashed var(--soft); padding: 6px 10px; white-space: pre; line-height: 1.55; }
+.code .k { color: var(--blue); } .code .s { color: var(--green); } .code .n { color: var(--yellow); } .code .c { color: var(--faint); font-style: italic; }
+.opts span { margin-right: 12px; white-space: nowrap; } .opts .x { color: var(--green); font-weight: 600; }
+.ed .acts { margin-top: auto; display: flex; gap: 14px; flex-wrap: wrap; }
+.keys { display: flex; gap: 16px; padding: 0 2px; color: var(--dim); white-space: nowrap; overflow: hidden; }
+.keys b { color: var(--ink); font-weight: 600; } .keys .g { flex: 1; } .keys .ok { color: var(--green); }
+
+@media (max-width: 700px) {
+  body { padding: 8px; gap: 8px; }
+  .main { grid-template-columns: 1fr; gap: 12px; }
+  .ed, .hide-n, .hd, .nav .gap, .nav .x, .nav .use { display: none; }
+  .top { flex-wrap: wrap; gap: 4px 12px; }
+  .nav { display: flex; padding: 10px 6px 6px; overflow: hidden; gap: 4px; }
+  .nav button { width: auto; padding: 0 6px; flex: none; gap: 5px; } .nav button .k { display: none; }
+  .rw { grid-template-columns: 14px 1fr auto; grid-template-areas: 'c nm e' 'c v fl'; gap: 0 8px; padding: 3px 8px; line-height: 19px; border-bottom: 1px dashed var(--soft); }
+  .rw .c { grid-area: c; } .rw .nm { grid-area: nm; } .rw .v { grid-area: v; } .rw .e { grid-area: e; text-align: right; } .rw .fl { grid-area: fl; text-align: right; } .rw .d { display: none; }
+  .filter { padding: 0 8px 6px; }
+}
+</style>
+</head>
+<body>
+<div class="top"><b>larder</b><span class="host">shop.northwind.dev</span><span class="hide-n" style="color:var(--dim)">state=<b style="color:var(--green)">admin</b></span><span class="g"></span>
+  <button class="act hide-n"><u>⌘K</u>commands</button><button class="act"><u>e</u>export</button><button class="act"><u>i</u>import</button><button class="act red"><u>⇧⌫</u>clear</button></div>
+<div class="main">
+  <nav class="pane nav" id="nav"><span class="t">data</span></nav>
+  <section class="pane focus rows"><span class="t">cookies <em>12 · 571 B</em></span><span class="r">● live</span>
+    <div class="filter"><span class="q">/ type to filter</span><span>scope <span class="on">page</span> site</span><span class="hide-n">sort <b>name↑</b></span></div>
+    <div class="hd"><span></span><span>name</span><span>value</span><span>domain</span><span>expires</span><span>flags</span></div>
+    <div id="rows"></div>
+  </section>
+  <aside class="pane ed"><span class="t">auth_token <em>212 B · JWT</em></span>
+    <div class="code" id="jwt"></div>
+    <div class="kv"><span>domain</span><b>.northwind.dev</b></div>
+    <div class="kv"><span>path</span><b>/</b></div>
+    <div class="kv"><span>expires</span><b>2027-01-01 00:00 <span style="color:var(--green)">(6 days)</span></b></div>
+    <div class="kv"><span>sameSite</span><b class="opts"><span>( ) unset</span><span>( ) lax</span><span class="x">(•) strict</span><span>( ) none</span></b></div>
+    <div class="kv"><span>flags</span><b class="opts"><span class="x">[x] secure</span><span class="x">[x] httpOnly</span><span>[ ] partitioned</span></b></div>
+    <div class="acts"><button class="act"><u>⌘↵</u>save</button><button class="act"><u>y</u>copy</button><button class="act"><u>D</u>duplicate</button><button class="act red"><u>⌫</u>delete</button></div>
+  </aside>
+</div>
+<div class="keys"><span><b>↑↓</b> move</span><span><b>↵</b> edit</span><span><b>n</b> new</span><span><b>space</b> select</span><span class="hide-n"><b>y</b> copy</span><span class="hide-n"><b>p</b> pin</span><span class="hide-n"><b>?</b> help</span><span class="g"></span><span class="ok">deleted _gid</span><span><b>⌘Z</b> undo</span></div>
+<script src="shared/data.js"></script>
+<script>
+nav.innerHTML += SECTIONS.map((s, i) => `<button class="${i === 0 ? 'on' : ''}"><span class="k">${s.key}</span><span>${s.name.toLowerCase()}</span><span class="n">${s.count}</span></button>`).join('') +
+  `<div class="gap"></div><button class="x"><span class="k">8</span><span>snapshots</span><span class="n">3</span></button><button class="x"><span class="k">9</span><span>activity</span><span class="n"></span></button>
+   <div class="use">used <b>2.4 MB</b><br>████░░░░░░░░░░</div>`;
+rows.innerHTML = COOKIES.map((c) => `<div class="rw ${c.selected ? 'cur' : ''}"><span class="c"></span><span class="nm">${esc(c.name)}</span>
+  <span class="v">${c.type ? `<span class="ty">${c.type.toLowerCase()}</span>` : ''}${esc(c.value)}</span><span class="d">${c.domain}</span>
+  <span class="e ${c.kind}">${c.exp.toLowerCase()}</span>
+  <span class="fl"><span class="${c.secure ? 's' : 'o'}">S</span><span class="${c.http ? 'h' : 'o'}">H</span><span class="${c.part ? 'p' : 'o'}">P</span><span>${c.ss ? c.ss[0].toLowerCase() : '<span class="o">·</span>'}</span></span></div>`).join('');
+jwt.innerHTML = `<span class="c"># payload</span>\n<span class="k">sub</span>   <span class="s">"u_4217"</span>\n<span class="k">role</span>  <span class="s">"admin"</span>\n<span class="k">exp</span>   <span class="n">1798761600</span>  <span class="c"># 1 Jan 2027</span>`;
+</script>
+</body>
+</html>

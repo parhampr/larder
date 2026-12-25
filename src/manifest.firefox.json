@@ -1,0 +1,17 @@
+{
+  "permissions": ["contextualIdentities"],
+  "background": { "scripts": ["background.js"] },
+  "sidebar_action": {
+    "default_panel": "app.html?surface=panel",
+    "default_title": "Larder",
+    "default_icon": { "16": "assets/icons/icon-16.png", "32": "assets/icons/icon-32.png" },
+    "open_at_install": false
+  },
+  "browser_specific_settings": {
+    "gecko": {
+      "id": "larder@larder.local",
+      "strict_min_version": "128.0",
+      "data_collection_permissions": { "required": ["none"] }
+    }
+  }
+}

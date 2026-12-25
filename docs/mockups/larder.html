@@ -1,0 +1,275 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Larder — main screens (mockup)</title>
+<link rel="stylesheet" href="../../src/ui/styles/app.css">
+</head>
+<body>
+<div id="root" style="height:100%"></div>
+<script src="shared/data.js"></script>
+<script type="module">
+// Static mockups of the chosen direction. Screen = location.hash, e.g. #cookies, #idb.dark, #import
+import { iconSvg as ic, brandSvg } from '../../src/ui/icons.js';
+const [screen = 'cookies', ...mods] = location.hash.slice(1).split('.');
+const dark = mods.includes('dark');
+const compact = innerWidth < 900;
+const T = { cookies: 'var(--t-cookies)', local: 'var(--t-local)', session: 'var(--t-session)', idb: 'var(--t-idb)', cache: 'var(--t-cache)', workers: 'var(--t-workers)', files: 'var(--t-files)' };
+const flags = (c) => `<span class="flags"><span class="flag s ${c.secure ? 'on' : ''}" title="Secure">S</span><span class="flag h ${c.http ? 'on' : ''}" title="HttpOnly">H</span><span class="flag p ${c.part ? 'on' : ''}" title="Partitioned">P</span></span>`;
+const stamp = (c) => `<span class="stamp ${c.kind}">${c.exp}</span>`;
+const tag = (t) => t ? `<span class="tag ${t.toLowerCase()}">${t}</span>` : '';
+const cb = (on) => `<span class="cb ${on ? 'on' : ''}">${ic('check', 11)}</span>`;
+
+const top = (active) => `
+<header class="top">
+  <div class="toprow a">
+    <span class="brand">${brandSvg(22)}<span>Larder</span></span>
+    <button class="sitechip"><span class="fav">N</span><span class="host trunc">shop.northwind.dev</span>${ic('chevronDown', 12)}</button>
+    <button class="statechip"><i></i><span class="trunc">Admin</span>${ic('chevronDown', 12)}</button>
+    <button class="btn icon only-compact" title="More">${ic('more')}</button>
+  </div>
+  <div class="toprow b">
+    <button class="palettebtn only-wide">${ic('search', 14)}<span class="grow" style="text-align:left">Search actions</span><span class="kbd">⌘K</span></button>
+    <button class="btn">${ic('export')}Export</button>
+    <button class="btn">${ic('import')}Import</button>
+    <button class="btn danger">${ic('trash')}Clear…</button>
+    <span class="grow only-compact"></span>
+    <button class="btn icon only-compact" title="Search actions">${ic('search')}</button>
+    <button class="btn icon" title="Undo">${ic('undo')}</button>
+    <button class="btn icon only-wide" title="More">${ic('more')}</button>
+  </div>
+</header>`;
+const shelf = (active) => `
+<nav class="shelf">
+  ${SECTIONS.map((s) => `<button class="ticket" ${s.id === active ? 'aria-current="true"' : ''} style="--c:${T[s.id]}"><span class="edge"></span><span class="nm">${s.name}</span><span class="ct">${s.count}</span></button>`).join('')}
+  <hr>
+  <button class="plain" ${active === 'snapshots' ? 'aria-current="true"' : ''}>${ic('camera')}Snapshots<span class="ct">3</span></button>
+  <button class="plain">${ic('history')}Activity</button>
+  <button class="usage"><span class="bar"><i style="width:3%;background:${T.cookies}"></i><i style="width:9%;background:${T.local}"></i><i style="width:36%;background:${T.idb}"></i><i style="width:31%;background:${T.cache}"></i><i style="width:8%;background:${T.files}"></i></span><p><b>2.4 MB</b> of 10 GB used</p></button>
+</nav>`;
+const hint = `<footer class="hintbar"><span><span class="kbd">↑</span><span class="kbd">↓</span>move</span><span><span class="kbd">↵</span>edit</span><span><span class="kbd">N</span>new</span><span><span class="kbd">Space</span>select</span><span><span class="kbd">⌘C</span>copy value</span><span><span class="kbd">P</span>pin</span><span><span class="kbd">⌫</span>delete</span><span class="grow"></span><span><span class="kbd">?</span>all shortcuts</span></footer>`;
+const statusbar = (txt) => `<div class="statusbar"><span class="live"><i></i>Live</span><span>${txt}</span><span class="grow"></span><span class="undo"><span class="trunc">Deleted _gid</span><button class="linkbtn">Undo</button></span></div>`;
+
+const cookieRows = (sel = 1) => COOKIES.map((c, i) => `
+  <div class="row ${i === sel ? 'cur' : ''}" ${i === sel ? 'aria-selected="true"' : ''} style="top:calc(${i} * var(--rh))">
+    <span class="cell c-check">${cb(i === sel)}</span>
+    <span class="cell c-main"><span>${esc(c.name)}</span>${c.pinned ? ic('pin', 13, 'pin') : ''}</span>
+    <span class="cell c-val">${tag(c.type)}${esc(c.value)}</span>
+    <span class="cell c-a">${c.domain}</span>
+    <span class="cell c-b mono">${c.path}</span>
+    <span class="cell c-meta">${stamp(c)}</span>
+    <span class="cell c-flags">${flags(c)}<span class="c-ss">${c.ss || '–'}</span></span>
+    ${i === 3 ? `<span class="row-actions" style="display:flex"><button class="btn" title="Copy value">${ic('copy', 14)}</button><button class="btn" title="Pin">${ic('pin', 14)}</button><button class="btn danger" title="Delete">${ic('trash', 14)}</button></span>` : ''}
+  </div>`).join('');
+const cookieList = `
+<main class="stage">
+  <div class="toolbar">
+    <label class="search">${ic('search', 14)}<input placeholder="Search cookies"><span class="kbd only-wide">/</span></label>
+    <span class="seg"><button aria-pressed="true">Page</button><button aria-pressed="false">Site</button></span>
+    <button class="chip only-wide" aria-pressed="false">Partitioned <span class="n">1</span></button>
+    <button class="chip only-wide" aria-pressed="false">Pinned <span class="n">2</span></button>
+    <button class="btn only-wide">${ic('copy')}Copy as${ic('chevronDown', 12)}</button>
+    <button class="btn icon only-compact" title="Filter and copy">${ic('filter')}</button>
+    <button class="btn primary">${ic('plus')}Add</button>
+  </div>
+  <div class="grid ${compact ? 'two' : ''}" style="--cols: 30px minmax(0,20fr) minmax(0,29fr) minmax(0,23fr) minmax(0,8fr) 96px 116px; --rh: var(--${compact ? 'row2' : 'row'})">
+    <div class="ghead"><span class="gh"></span><button class="gh" aria-sort="ascending">Name ${ic('up', 12)}</button><button class="gh">Value</button><button class="gh">Domain</button><button class="gh">Path</button><button class="gh">Expires</button><button class="gh">Flags</button></div>
+    <div class="gbody"><div class="gspace" style="height:calc(12 * var(--rh))">${cookieRows()}</div></div>
+  </div>
+  ${statusbar('12 cookies, 571 B')}
+</main>`;
+const cookieEditor = `
+<aside class="detail">
+  <header><h2>auth_token</h2><span class="tag">JWT</span><button class="btn sm">${ic('copy', 14)}Copy</button><button class="btn icon sm ghost" title="Close">${ic('close', 14)}</button></header>
+  <div class="dbody">
+    <div class="field"><label>Name</label><input class="input mono" value="auth_token"></div>
+    <div>
+      <div class="tabs"><button aria-selected="false">Value</button><button aria-selected="true">Decoded</button><span class="sp"></span><button aria-selected="false">Pretty</button></div>
+      <div class="inspect flat"><div class="jtree"><span class="jc">header</span>
+<div class="jrow">  <span class="jk">"alg"</span>: <span class="js">"HS256"</span>, <span class="jk">"typ"</span>: <span class="js">"JWT"</span></div><span class="jc">payload</span>
+<div class="jrow">  <span class="jk">"sub"</span>:  <span class="js">"u_4217"</span></div><div class="jrow">  <span class="jk">"role"</span>: <span class="js">"admin"</span></div><div class="jrow">  <span class="jk">"exp"</span>:  <span class="jn">1798761600</span>  <span class="jc">1 Jan 2027, 00:00</span></div></div></div>
+    </div>
+    <div class="note ok">${ic('clock', 14)}<span><b>Token valid for 6 days.</b> Signature is not verified.</span></div>
+    <div class="frow wide-first"><div class="field"><label>Domain</label><input class="input mono" value=".northwind.dev"></div><div class="field"><label>Path</label><input class="input mono" value="/"></div></div>
+    <div class="field"><label>Expires</label><input class="input mono" value="2027-01-01 00:00">
+      <div class="presets"><button class="chip">Session</button><button class="chip">+1 h</button><button class="chip">+1 d</button><button class="chip">+7 d</button><button class="chip">+30 d</button><button class="chip">+1 y</button><button class="chip">Expire now</button></div></div>
+    <div class="field"><label>SameSite</label><span class="seg" style="align-self:flex-start"><button aria-pressed="false">Unset</button><button aria-pressed="false">Lax</button><button aria-pressed="true">Strict</button><button aria-pressed="false">None</button></span></div>
+    <div class="field"><label>Attributes</label><div class="presets"><button class="switch" aria-checked="true"><i></i>Secure</button><button class="switch" aria-checked="true"><i></i>HttpOnly</button><button class="switch" aria-checked="false"><i></i>Partitioned</button><button class="switch" aria-checked="false"><i></i>Host-only</button></div></div>
+  </div>
+  <footer><button class="btn primary">Save<span class="k">⌘↵</span></button><button class="btn">Duplicate</button><span class="grow"></span><button class="btn danger">${ic('trash')}Delete</button></footer>
+</aside>`;
+
+const idbStage = `
+<main class="stage">
+  <div class="toolbar">
+    <label class="search">${ic('search', 14)}<input placeholder="Filter loaded records"></label>
+    <span class="seg"><button aria-pressed="true">Primary key</button><button aria-pressed="false">by_due</button><button aria-pressed="false">by_owner</button></span>
+    <button class="btn">${ic('settings')}Schema</button>
+    <button class="btn primary">${ic('plus')}Add record</button>
+  </div>
+  <div class="split">
+    <div class="subnav">
+      <div class="hd">Databases<button class="btn icon sm ghost" title="New database">${ic('plus', 14)}</button></div>
+      <button class="tn l1">${ic('chevronDown', 12)}${ic('database', 14)}northwind-app<span class="ct">v7</span></button>
+      <button class="tn l2" aria-current="true">${ic('table', 14)}orders<span class="ct">1,284</span></button>
+      <button class="tn l3">${ic('index', 12)}by_due</button><button class="tn l3">${ic('index', 12)}by_owner</button>
+      <button class="tn l2">${ic('table', 14)}drafts<span class="ct">3</span></button>
+      <button class="tn l2">${ic('table', 14)}attachments<span class="ct">17</span></button>
+      <button class="tn l1">${ic('chevronRight', 12)}${ic('database', 14)}keyval-store<span class="ct">v1</span></button>
+    </div>
+    <div class="grid two" style="--cols: 30px minmax(0,16fr) minmax(0,84fr); --rh: var(--row2)">
+      <div class="ghead"><span class="gh"></span><span class="gh">Key (id)</span><span class="gh">Value</span></div>
+      <div class="gbody"><div class="gspace" style="height:calc(14 * var(--rh))">
+      ${[['"ord_9f31"', '{id: "ord_9f31", owner: "u_4217", total: 184.5, due: <span class="jt">Date</span> 2027-01-04, items: <span class="jt">Map</span>(2), receipt: <span class="jt">Blob</span> 18.2 kB}', 1],
+         ['"ord_9f32"', '{id: "ord_9f32", owner: "u_0090", total: 12, due: <span class="jt">Date</span> 2027-01-09, items: <span class="jt">Map</span>(1), receipt: null}'],
+         ['"ord_9f40"', '{id: "ord_9f40", owner: "u_4217", total: 990, due: <span class="jt">Date</span> 2027-02-01, tags: <span class="jt">Set</span>(3), thumb: <span class="jt">Uint8Array</span>(2048)}'],
+         ['"ord_a001"', '{id: "ord_a001", owner: "u_1777", total: 45.25, due: <span class="jt">Date</span> 2027-01-02, items: <span class="jt">Map</span>(4)}'],
+         ['"ord_a002"', '{id: "ord_a002", owner: "u_1777", total: 8, due: <span class="jt">Date</span> 2027-01-02, note: undefined}'],
+         ['"ord_a017"', '{id: "ord_a017", owner: "u_0090", total: 310, due: <span class="jt">Date</span> 2027-03-15, items: <span class="jt">Map</span>(7), big: <span class="jt">BigInt</span> 9007199254740993n}'],
+        ].map(([k, v, s], i) => `<div class="row ${s ? 'cur' : ''}" ${s ? 'aria-selected="true"' : ''} style="top:calc(${i} * var(--rh))"><span class="cell c-check">${cb(s)}</span><span class="cell c-main mono" style="font-weight:400"><span>${k}</span></span><span class="cell c-val">${v}</span></div>`).join('')}
+      <div class="gmore" style="top:calc(6 * var(--rh))"><button class="btn sm">Load 100 more of 1,278</button></div>
+      </div></div>
+    </div>
+  </div>
+  ${statusbar('orders, 6 of 1,284 loaded, key path <span class="mono">id</span>')}
+</main>`;
+const idbEditor = `
+<aside class="detail">
+  <header><h2 class="mono" style="font-weight:700">"ord_9f31"</h2><button class="btn sm">${ic('copy', 14)}Copy</button><button class="btn icon sm ghost">${ic('close', 14)}</button></header>
+  <div class="dbody">
+    <div class="field"><label>Key ${ic('lock', 12)}<span class="faint" style="font-weight:400">from key path id</span></label><input class="input mono" value='"ord_9f31"' disabled></div>
+    <div>
+      <div class="tabs"><button aria-selected="true">Tree</button><button aria-selected="false">Typed JSON</button></div>
+      <div class="inspect"><div class="jtree">
+<div class="jrow"><span class="jk">id</span>: <span class="js">"ord_9f31"</span></div>
+<div class="jrow"><span class="jk">owner</span>: <span class="js">"u_4217"</span></div>
+<div class="jrow"><span class="jk">total</span>: <span class="jn">184.5</span></div>
+<div class="jrow"><span class="jk">due</span>: <span class="jt">Date</span> <span class="jl">2027-01-04T09:00:00.000Z</span></div>
+<div class="jrow"><button>▾</button><span class="jk">items</span>: <span class="jt">Map</span>(2)</div>
+<div class="kids"><div class="jrow"><span class="js">"NW-1042"</span> → <span class="jn">2</span></div><div class="jrow"><span class="js">"NW-0077"</span> → <span class="jn">1</span></div></div>
+<div class="jrow"><span class="jk">receipt</span>: <span class="jt">Blob</span> <span class="jc">application/pdf, 18.2 kB</span></div>
+<div class="jrow"><span class="jk">paid</span>: <span class="jl">true</span></div></div></div>
+    </div>
+    <div class="note">${ic('info', 14)}<span>Dates, Maps, Sets, Blobs and typed arrays are kept as real values when you save, export and import.</span></div>
+  </div>
+  <footer><button class="btn primary">Save<span class="k">⌘↵</span></button><button class="btn">Duplicate</button><span class="grow"></span><button class="btn danger">${ic('trash')}Delete</button></footer>
+</aside>`;
+
+const typerow = (id, name, sub, right, on = true) => `<div class="typerow" role="checkbox" aria-checked="${on}" style="--c:${T[id]}"><span class="edge"></span>${cb(on)}<span class="tm"><span class="nm">${name}${sub ? `<small>${sub}</small>` : ''}</span>${right}</span></div>`;
+const dc = (a, c, d, s) => `<span class="diffs">${a ? `<span class="dcount add">+${a} new</span>` : ''}${c ? `<span class="dcount chg">~${c} changed</span>` : ''}${d ? `<span class="dcount del">−${d} removed</span>` : ''}${s ? `<span class="dcount same">${s} same</span>` : ''}</span>`;
+const importDialog = `
+<div class="scrim"><div class="dialog">
+  <header><h2>Import into shop.northwind.dev</h2><button class="btn icon ghost">${ic('close')}</button></header>
+  <div class="dbody">
+    <div class="note ok">${ic('check', 14)}<span><b>larder-staging.northwind.dev-20261224-181502.json</b> is a valid Larder file, exported from Firefox 160 yesterday at 18:15.</span></div>
+    <div class="note warn">${ic('warning', 14)}<span>This file comes from <b>staging.northwind.dev</b>. Cookie domains will be rewritten to this site. <button class="linkbtn">Keep original domains</button></span></div>
+    <div class="typelist">
+      ${typerow('cookies', 'Cookies', '', dc(3, 4, 5, 2))}
+      ${typerow('local', 'Local storage', '', dc(1, 2, 5, 0))}
+      ${typerow('session', 'Session storage', '', dc(0, 0, 3, 0))}
+      ${typerow('idb', 'IndexedDB', '2 databases, 1,304 records', dc(22, 6, 0, 1276))}
+      ${typerow('cache', 'Cache storage', '3 caches, 41 responses, 1.1 MB', dc(41, 0, 12, 0))}
+      ${typerow('workers', 'Service workers', 'Listed in the file for reference. Not imported.', '<span class="meta">1</span>', false)}
+    </div>
+    <div class="field"><label>How to apply</label>
+      <span class="seg" style="align-self:flex-start"><button aria-pressed="false">Merge</button><button aria-pressed="true">Replace</button></span>
+      <span class="hint">Replace makes each ticked type match the file exactly. 25 items that are not in the file will be removed.</span></div>
+    <button class="switch plain" aria-checked="true"><i></i>Reload the tab when done</button>
+  </div>
+  <footer><button class="btn">Details</button><span class="grow"></span><button class="btn">Cancel</button><button class="btn primary">Import and replace</button></footer>
+</div></div>`;
+
+const compareStage = `
+<main class="stage">
+  <div class="toolbar">
+    <span class="crumbs"><select class="select"><option>Admin</option></select>${ic('compare')}<select class="select"><option>Current state</option></select></span>
+    <span class="seg only-wide"><button aria-pressed="true">Changes</button><button aria-pressed="false">Everything</button></span>
+    <button class="btn">${ic('copy')}Copy diff</button>
+  </div>
+  <div class="center" style="display:block"><div class="diff">
+    <div class="dsec"><button>${ic('chevronDown', 12)}<span class="tdot" style="--c:${T.cookies}"></span>Cookies<span class="sp"></span>${dc(1, 2, 1, 8)}</button>
+      <div class="drow chg"><span class="sg">~</span><span class="dk">auth_token</span><span class="dv"><span class="old">eyJhbGciOiJIUzI1NiJ9.eyJyb2xlIjoiYWRtaW4ifQ.q3Zt8hB1</span><span class="new">eyJhbGciOiJIUzI1NiJ9.eyJyb2xlIjoidXNlciJ9.Lm2x0PqA</span></span></div>
+      <div class="drow chg"><span class="sg">~</span><span class="dk">session_id</span><span class="dv"><span class="old">8f3a9c1d7b2e4f60a5c9e21d</span><span class="new">c41b77e09a3d5f128e6b0d93</span></span></div>
+      <div class="drow add"><span class="sg">+</span><span class="dk">ab_checkout</span><span class="dv">variant_b</span></div>
+      <div class="drow del"><span class="sg">−</span><span class="dk">admin_bar</span><span class="dv">expanded</span></div>
+    </div>
+    <div class="dsec"><button>${ic('chevronDown', 12)}<span class="tdot" style="--c:${T.local}"></span>Local storage<span class="sp"></span>${dc(0, 1, 0, 7)}</button>
+      <div class="drow chg"><span class="sg">~</span><span class="dk">user</span><span class="dv"><span class="old">{"id":"u_4217","role":"admin","name":"Ines Oyelaran"}</span><span class="new">{"id":"u_4217","role":"user","name":"Ines Oyelaran"}</span></span></div>
+    </div>
+    <div class="dsec"><button>${ic('chevronRight', 12)}<span class="tdot" style="--c:${T.session}"></span>Session storage<span class="sp"></span>${dc(0, 0, 0, 3)}</button></div>
+    <div class="dsec"><button>${ic('chevronDown', 12)}<span class="tdot" style="--c:${T.idb}"></span>IndexedDB<span class="sp"></span>${dc(2, 0, 0, 1284)}</button>
+      <div class="drow add"><span class="sg">+</span><span class="dk">northwind-app / drafts / 4</span><span class="dv">{id: 4, title: "Returns policy", saved: Date 2026-12-25}</span></div>
+      <div class="drow add"><span class="sg">+</span><span class="dk">northwind-app / drafts / 5</span><span class="dv">{id: 5, title: "Untitled", saved: Date 2026-12-25}</span></div>
+    </div>
+  </div></div>
+</main>`;
+
+const clearDialog = `
+<div class="scrim"><div class="dialog sm">
+  <header><h2>Clear site data</h2><button class="btn icon ghost">${ic('close')}</button></header>
+  <div class="dbody">
+    <p class="lead">Removes what shop.northwind.dev has stored in this browser. You can undo this until you close the browser.</p>
+    <div class="typelist">
+      ${typerow('cookies', 'Cookies', '', '<span class="meta">12</span>')}
+      ${typerow('local', 'Local storage', '', '<span class="meta">8</span>')}
+      ${typerow('session', 'Session storage', '', '<span class="meta">3</span>')}
+      ${typerow('idb', 'IndexedDB', '', '<span class="meta">2 db</span>')}
+      ${typerow('cache', 'Cache storage', '', '<span class="meta">3</span>')}
+      ${typerow('workers', 'Service workers', 'Unregistering cannot be undone', '<span class="meta">1</span>')}
+      ${typerow('files', 'Files', '', '<span class="meta">4</span>')}
+    </div>
+    <button class="switch plain" aria-checked="true"><i></i>Keep 2 pinned items</button>
+    <button class="switch plain" aria-checked="true"><i></i>Reload the tab afterwards</button>
+  </div>
+  <footer><span class="grow"></span><button class="btn">Cancel</button><button class="btn danger solid">Clear site data</button></footer>
+</div></div>`;
+
+const palette = `
+<div class="scrim" style="place-items:start center"><div class="palette">
+  <div class="pin">${ic('search')}<input value="adm"><span class="kbd">esc</span></div>
+  <div class="plist">
+    <div class="pg">Snapshots</div>
+    <button class="pi cur">${ic('play')}Switch to <b>Adm</b>in<small>saved 2 hours ago</small><span class="k">↵</span></button>
+    <button class="pi">${ic('compare')}Compare Admin with current state</button>
+    <div class="pg">Find in data</div>
+    <button class="pi">${ic('cookie')}auth_token<small>cookie, role: admin</small></button>
+    <button class="pi">${ic('key')}user<small>local storage, {"id":"u_4217","role":"admin"…</small></button>
+    <button class="pi">${ic('search')}Find “adm” everywhere<span class="k">⌘⇧F</span></button>
+  </div>
+</div></div>`;
+
+const emptyStage = `
+<main class="stage">
+  <div class="toolbar"><label class="search">${ic('search', 14)}<input placeholder="Search cookies"></label><span class="seg"><button aria-pressed="true">Page</button><button aria-pressed="false">Site</button></span><button class="btn primary">${ic('plus')}Add</button></div>
+  <div class="center"><div class="empty">
+    <div class="art">${brandSvg(44)}</div>
+    <h3>No cookies for this page</h3>
+    <p>shop.northwind.dev has not set any cookies that this URL would send. Try the Site scope to see sub-domains.</p>
+    <div class="acts"><button class="btn primary">${ic('plus')}Add cookie</button><button class="btn">${ic('import')}Import</button></div>
+  </div></div>
+</main>`;
+const restricted = `
+<div class="center" style="background:var(--surface)"><div class="empty">
+  <div class="art">${ic('lock', 44)}</div>
+  <h3>Chrome keeps this page off limits</h3>
+  <p>Extensions cannot read or change <code>chrome://settings</code>. Open a website and Larder will show its cookies and storage.</p>
+</div></div>`;
+const toast = `<div class="toasts"><div class="toast">${ic('check', 16, 'ok')}<span class="tx">Cleared 12 cookies and 4 other types</span><button class="btn sm">Undo<span class="k">⌘Z</span></button></div></div>`;
+
+const frames = {
+  cookies: () => top() + `<div class="body ${compact ? '' : 'has-detail'}">${shelf('cookies')}${cookieList}${compact ? '' : cookieEditor}</div>` + hint,
+  editor: () => top() + `<div class="body">${shelf('cookies')}${cookieList}<div class="sheetwrap">${cookieEditor}</div></div>`,
+  idb: () => top() + `<div class="body has-detail">${shelf('idb')}${idbStage}${idbEditor}</div>` + hint,
+  import: () => top() + `<div class="body ${compact ? '' : 'has-detail'}">${shelf('cookies')}${cookieList}${compact ? '' : cookieEditor}</div>` + hint + importDialog,
+  compare: () => top() + `<div class="body">${shelf('snapshots')}${compareStage}</div>` + hint,
+  clear: () => top() + `<div class="body">${shelf('cookies')}${cookieList}</div>` + clearDialog,
+  palette: () => top() + `<div class="body ${compact ? '' : 'has-detail'}">${shelf('cookies')}${cookieList}${compact ? '' : cookieEditor}</div>` + hint + palette,
+  empty: () => top() + `<div class="body">${shelf('cookies')}${emptyStage}</div>` + toast,
+  restricted: () => `<header class="top"><div class="toprow a" style="flex:1"><span class="brand">${brandSvg(22)}<span>Larder</span></span><button class="sitechip"><span class="fav">⚙</span><span class="host trunc">chrome://settings</span></button><span class="grow only-wide"></span><button class="btn icon">${ic('more')}</button></div></header>` + restricted,
+};
+document.documentElement.dataset.theme = dark ? 'dark' : 'light';
+root.innerHTML = `<div class="app" data-layout="${compact ? 'compact' : 'wide'}">${(frames[screen] || frames.cookies)()}</div>`;
+</script>
+</body>
+</html>

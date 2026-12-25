@@ -1,0 +1,14 @@
+node_modules/
+dist/
+test/out/
+*.zip
+.DS_Store
+# working notes between sessions; not part of the project
+docs/handoffs/
+# written by the test run and by `npm run mockups`; only the four images the README uses are kept
+docs/screenshots/*
+!docs/screenshots/chrome-cookies-wide-light.png
+!docs/screenshots/chrome-cookies-narrow-dark.png
+!docs/screenshots/chrome-indexeddb-wide-light.png
+!docs/screenshots/chrome-import-preview-wide-light.png
+docs/mockups/shots/

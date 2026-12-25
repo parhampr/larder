@@ -1,0 +1,26 @@
+{
+  "name": "larder",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Larder — cookies and site data manager for Chrome and Firefox (Manifest V3).",
+  "type": "module",
+  "engines": {
+    "node": ">=22"
+  },
+  "scripts": {
+    "build": "node scripts/build.mjs",
+    "test": "node --test \"test/unit/*.test.mjs\"",
+    "e2e": "node test/e2e/run.mjs",
+    "icons": "node scripts/icons.mjs",
+    "psl": "node scripts/gen-psl.mjs",
+    "mockups": "node scripts/mockups.mjs"
+  },
+  "license": "MIT",
+  "devDependencies": {
+    "esbuild": "^0.28.2",
+    "puppeteer-core": "^26.3.0"
+  },
+  "dependencies": {
+    "preact": "^11.3.0"
+  }
+}
